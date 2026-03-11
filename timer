@@ -1,39 +1,204 @@
-class Timer:
-    def __init__(self, duration):
-        self.duration = duration
-        self.remaining_time = duration
-        self.status = "initial"  # can be "paused", "playing", "finished"
+index.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timer App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <h1>Timers</h1>
 
-    def start(self):
-        if self.status in ["initial", "paused"]:
-            self.status = "playing"
-            # Start countdown logic
+        <div class="create-card">
+            <h3>Create Timer</h3>
+            <div class="input-group">
+                <label>Seconds</label>
+                <input type="number" id="seconds-input" placeholder="e.g. 150">
+            </div>
+            <div class="input-group">
+                <label>Description</label>
+                <textarea id="desc-input" placeholder="e.g. Boiled Egg"></textarea>
+            </div>
+            <div class="form-actions">
+                <button class="btn-save" onclick="addTimer()">Save</button>
+                <button class="btn-clear" onclick="clearForm()">Clear</button>
+            </div>
+        </div>
 
-    def pause(self):
-        if self.status == "playing":
-            self.status = "paused"
-            # Pause countdown logic
+        <hr>
 
-    def stop(self):
-        self.status = "initial"
-        self.remaining_time = self.duration
-        # Reset logic
+        <div id="timer-grid" class="timer-grid">
+            </div>
+    </div>
 
-    def finish(self):
-        self.status = "finished"
-        self.remaining_time = 0
+    <script src="script.js"></script>
+</body>
+</html>
 
-# Timer management
-timers = []
+style.css
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #fcfcfc;
+    color: #333;
+    margin: 0;
+    padding: 40px;
+}
 
-def add_timer(duration):
-    timer = Timer(duration)
-    timers.append(timer)
+.app-container {
+    max-width: 900px;
+    margin: 0 auto;
+}
 
-def delete_timer(timer_id):
-    # Remove timer by ID
-    pass
+/* Create Timer Card */
+.create-card {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    border: 1px solid #eee;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    max-width: 400px;
+    margin-bottom: 40px;
+}
 
-def show_status():
-    for timer in timers:
-        print(f"Timer {timer.id} - Status: {timer.status}")
+.input-group {
+    margin-bottom: 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+label { font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: #666; }
+
+input, textarea {
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 1rem;
+}
+
+textarea { height: 60px; resize: none; }
+
+.form-actions { display: flex; gap: 10px; margin-top: 15px; }
+
+.btn-save { background: #28a745; color: white; border: none; padding: 8px 20px; border-radius: 4px; cursor: pointer; }
+.btn-clear { background: white; border: 1px solid #ddd; padding: 8px 20px; border-radius: 4px; cursor: pointer; }
+
+/* Timer Tiles */
+.timer-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.timer-tile {
+    background: white;
+    width: 200px;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #eee;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    text-align: center;
+}
+
+.display-time { font-size: 2.2rem; font-weight: 700; margin-bottom: 10px; }
+
+.tile-controls { display: flex; justify-content: center; gap: 15px; margin-bottom: 15px; }
+
+.icon-btn { 
+    background: #f8f9fa; border: 1px solid #eee; border-radius: 4px; 
+    padding: 5px 10px; cursor: pointer; font-size: 1.2rem;
+}
+
+.tile-desc { font-size: 0.9rem; color: #444; margin-bottom: 10px; border-top: 1px solid #f0f0f0; padding-top: 10px; }
+
+.status-label { font-size: 0.7rem; color: #999; text-transform: uppercase; }
+
+script.js
+let timers = [];
+
+function addTimer() {
+    const secInput = document.getElementById('seconds-input');
+    const descInput = document.getElementById('desc-input');
+    
+    if (!secInput.value) return;
+
+    const newTimer = {
+        id: Date.now(),
+        initial: parseInt(secInput.value),
+        remaining: parseInt(secInput.value),
+        description: descInput.value || "Timer",
+        status: 'Paused',
+        interval: null
+    };
+
+    timers.push(newTimer);
+    clearForm();
+    render();
+}
+
+function clearForm() {
+    document.getElementById('seconds-input').value = '';
+    document.getElementById('desc-input').value = '';
+}
+
+function toggleTimer(id) {
+    const t = timers.find(timer => timer.id === id);
+    if (t.status === 'Playing') {
+        clearInterval(t.interval);
+        t.status = 'Paused';
+    } else {
+        if (t.remaining <= 0) return;
+        t.status = 'Playing';
+        t.interval = setInterval(() => {
+            t.remaining--;
+            if (t.remaining <= 0) {
+                clearInterval(t.interval);
+                t.status = 'Finished';
+            }
+            render();
+        }, 1000);
+    }
+    render();
+}
+
+function stopReset(id) {
+    const t = timers.find(timer => timer.id === id);
+    clearInterval(t.interval);
+    t.remaining = t.initial;
+    t.status = 'Paused';
+    render();
+}
+
+function deleteTimer(id) {
+    timers = timers.filter(t => t.id !== id);
+    render();
+}
+
+function format(s) {
+    const mins = Math.floor(s / 60);
+    const secs = s % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+}
+
+function render() {
+    const grid = document.getElementById('timer-grid');
+    grid.innerHTML = '';
+
+    timers.forEach(t => {
+        grid.innerHTML += `
+            <div class="timer-tile">
+                <div class="display-time">${format(t.remaining)}</div>
+                <div class="tile-controls">
+                    <button class="icon-btn" onclick="toggleTimer(${t.id})">
+                        ${t.status === 'Playing' ? '⏸' : '▶'}
+                    </button>
+                    <button class="icon-btn" onclick="stopReset(${t.id})">⏹</button>
+                    <button class="icon-btn" onclick="deleteTimer(${t.id})">🗑</button>
+                </div>
+                <div class="tile-desc">${t.description}</div>
+                <div class="status-label">Status: ${t.status}</div>
+            </div>
+        `;
+    });
+}
