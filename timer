@@ -1,0 +1,39 @@
+class Timer:
+    def __init__(self, duration):
+        self.duration = duration
+        self.remaining_time = duration
+        self.status = "initial"  # can be "paused", "playing", "finished"
+
+    def start(self):
+        if self.status in ["initial", "paused"]:
+            self.status = "playing"
+            # Start countdown logic
+
+    def pause(self):
+        if self.status == "playing":
+            self.status = "paused"
+            # Pause countdown logic
+
+    def stop(self):
+        self.status = "initial"
+        self.remaining_time = self.duration
+        # Reset logic
+
+    def finish(self):
+        self.status = "finished"
+        self.remaining_time = 0
+
+# Timer management
+timers = []
+
+def add_timer(duration):
+    timer = Timer(duration)
+    timers.append(timer)
+
+def delete_timer(timer_id):
+    # Remove timer by ID
+    pass
+
+def show_status():
+    for timer in timers:
+        print(f"Timer {timer.id} - Status: {timer.status}")
